@@ -37,7 +37,7 @@ class DesktopTabPage extends StatefulWidget {
   }
 }
 
-class _DesktopTabPageState extends State<DesktopTabPage> {
+class _DesktopTabPageState extends State<DesktopTabPage> with WindowListener {
   final tabController = DesktopTabController(tabType: DesktopTabType.main);
 
   _DesktopTabPageState() {
@@ -68,6 +68,10 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
   @override
   void initState() {
     super.initState();
+    // O layout UCSN não usa mais o DesktopTab, que era quem tratava o botão
+    // fechar nativo (setPreventClose(true) em main.dart). Sem este listener
+    // o X vermelho do macOS e o Alt+F4 do Windows não faziam nada.
+    windowManager.addListener(this);
     // HardwareKeyboard.instance.addHandler(_handleKeyEvent);
   }
 
@@ -85,8 +89,26 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
   void dispose() {
     // HardwareKeyboard.instance.removeHandler(_handleKeyEvent);
     Get.delete<DesktopTabController>();
+    windowManager.removeListener(this);
 
     super.dispose();
+  }
+
+  @override
+  void onWindowClose() async {
+    if (isMacOS) {
+      // macOS: o X minimiza para o Dock; o app continua aceitando conexões.
+      // Para encerrar de vez: menu do app > Encerrar (Cmd+Q).
+      if (await windowManager.isFullScreen()) {
+        await windowManager.setFullScreen(false);
+        // a animação de saída da tela cheia precisa terminar antes
+        await Future.delayed(const Duration(milliseconds: 800));
+      }
+      await windowManager.minimize();
+    } else {
+      // Windows/Linux: mesmo comportamento do botão fechar da barra própria.
+      await windowManager.hide();
+    }
   }
 
   @override
