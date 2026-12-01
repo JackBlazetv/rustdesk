@@ -1,9 +1,10 @@
 name: Flutter Nightly Build
 
 on:
-  schedule:
-    # schedule build every night
-    - cron: "0 0 * * *"
+  # UCSN: build automático de toda noite desligado (gastava minutos e
+  # compilava a branch padrão). Rodar manualmente em Actions > Run workflow.
+  # schedule:
+  #   - cron: "0 0 * * *"
   workflow_dispatch:
 
 jobs:
