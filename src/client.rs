@@ -1832,7 +1832,11 @@ impl LoginConfigHandler {
 
         self.id = id;
         self.conn_type = conn_type;
-        let config = self.load_config();
+        let mut config = self.load_config();
+        // UCSN: toda sessão abre em "Adaptativo" (ajustado à janela), mesmo
+        // para máquinas já acessadas antes com outro modo salvo. Dá para
+        // trocar durante a sessão; na próxima conexão volta ao adaptativo.
+        config.view_style = "adaptive".to_owned();
         self.remember = !config.password.is_empty();
         self.config = config;
 

@@ -2113,6 +2113,11 @@ pub fn load_custom_client() {
         "allow-remote-config-modification".to_owned(),
         "Y".to_owned(),
     );
+    // Padrão "Adaptativo" também em Configurações > Exibição (máquinas novas).
+    config::DEFAULT_DISPLAY_SETTINGS
+        .write()
+        .unwrap()
+        .insert("view_style".to_owned(), "adaptive".to_owned());
 
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
