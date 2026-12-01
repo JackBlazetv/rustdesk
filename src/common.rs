@@ -2105,6 +2105,14 @@ pub fn load_custom_client() {
             "0XhXehnESFKHDUk1MPKRm1l68FFZsnuI9f+bC1cl2W4=".to_owned(),
         );
     }
+    // Permitir que o técnico mexa nas configurações durante o acesso remoto.
+    // Sem isto a tela principal e as configurações ficam cinzas/bloqueadas
+    // enquanto há sessão ativa (canBeBlocked em flutter/lib/common.dart).
+    // DEFAULT (e não OVERWRITE): continua dando para desligar por máquina.
+    config::DEFAULT_SETTINGS.write().unwrap().insert(
+        "allow-remote-config-modification".to_owned(),
+        "Y".to_owned(),
+    );
 
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
