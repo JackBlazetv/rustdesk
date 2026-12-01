@@ -96,7 +96,15 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       value: model,
       child: Container(
         color: Theme.of(context).colorScheme.background,
-        child: Column(
+        // Rolagem quando a janela fica baixa demais para o conteúdo.
+        // ConstrainedBox + IntrinsicHeight mantêm o Spacer (rodapé embaixo)
+        // quando há espaço sobrando.
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // engrenagem no canto direito
@@ -328,6 +336,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               ),
             ),
           ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
